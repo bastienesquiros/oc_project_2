@@ -3,7 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import Chart from 'chart.js/auto';
 import { Subject } from 'rxjs';
 import { switchMap, takeUntil } from 'rxjs/operators';
-import { OlympicService } from '../../core/services/olympic.service';
+import { DataService } from '../../services/data.service';
 import { Olympic } from '../../models/olympic.model';
 import { Stat } from '../../models/stat.model';
 
@@ -22,20 +22,19 @@ export class CountryComponent implements OnInit, OnDestroy {
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    private olympicService: OlympicService
+    private dataService: DataService
   ) {}
 
   ngOnInit(): void {
     this.route.paramMap
       .pipe(
         switchMap((params) => {
-          const idParam = params.get('id');
-          const id = Number(idParam);
-          if (!idParam || isNaN(id)) {
+          const countryName = params.get('countryName');
+          if (!countryName) {
             this.router.navigate(['not-found']);
             return [];
           }
-          return this.olympicService.getCountryById(id);
+          return this.dataService.getCountryByName(decodeURIComponent(countryName));
         }),
         takeUntil(this.destroy$)
       )
@@ -48,8 +47,8 @@ export class CountryComponent implements OnInit, OnDestroy {
           this.titlePage = olympic.country;
           this.stats = [
             { label: 'Number of entries', value: olympic.participations.length },
-            { label: 'Total number of medals', value: this.olympicService.getTotalMedals(olympic) },
-            { label: 'Total number of athletes', value: this.olympicService.getTotalAthletes(olympic) },
+            { label: 'Total number of medals', value: this.dataService.getTotalMedals(olympic) },
+            { label: 'Total number of athletes', value: this.dataService.getTotalAthletes(olympic) },
           ];
           const years = olympic.participations.map(
             (participation) => participation.year
@@ -71,7 +70,7 @@ export class CountryComponent implements OnInit, OnDestroy {
   }
 
   goBack(): void {
-    this.router.navigate(['']);
+    this.router.navigate(['home']);
   }
 
   private buildChart(years: number[], medals: number[]): void {
@@ -95,6 +94,12 @@ export class CountryComponent implements OnInit, OnDestroy {
         aspectRatio: 2.5,
         scales: {
           y: { beginAtZero: true },
+        },
+        plugins: {
+          legend: {
+            labels: { color: '#333' },
+            onClick: () => { /* disable toggle — only one dataset, no point hiding it */ },
+          },
         },
       },
     });
