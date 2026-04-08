@@ -1,10 +1,18 @@
-<app-dashboard-header [title]="titlePage" [stats]="stats" />
+<app-header [title]="titlePage" [stats]="stats" />
 <div class="chart-container wrapper-container">
   <div class="container">
-    <canvas id="countryChart">{{ lineChart }}</canvas>
-    <p class="chart-label">Dates</p>
+    <canvas
+      id="countryChart"
+      role="img"
+      [attr.aria-label]="titlePage + ' – medal count per Olympic edition (line chart)'"
+    >{{ lineChart }}</canvas>
+    <p class="chart-label" aria-hidden="true">Olympic editions</p>
   </div>
 </div>
 <div class="back-btn-wrapper">
-  <button class="back-btn" (click)="goBack()">&#8592; Back to dashboard</button>
+  <button
+    class="back-btn"
+    (click)="goBack()"
+    aria-label="Back to dashboard"
+  >&#8592; Back to dashboard</button>
 </div>
