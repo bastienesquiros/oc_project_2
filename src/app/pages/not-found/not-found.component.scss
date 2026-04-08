@@ -1,8 +1,37 @@
-.center {
-  width: 100vw;
-  height: 100vh;
+.not-found {
   display: flex;
-  justify-content: center;
-  align-items: center;
   flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  text-align: center;
+  gap: 12px;
+
+  &__icon {
+    font-size: 3rem;
+    margin: 0;
+  }
+
+  &__title {
+    font-size: 1.8rem;
+    color: #333;
+    margin: 0;
+  }
+
+  &__message {
+    color: gray;
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  &__back {
+    color: #0b868f;
+    font-size: 1rem;
+    text-decoration: none;
+    margin-top: 8px;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
 }

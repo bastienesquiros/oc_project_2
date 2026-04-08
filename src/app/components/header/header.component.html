@@ -1,0 +1,8 @@
+<div class="page-header">
+  <h1 class="page-header__title">{{ title }}</h1>
+  <ul class="page-header__stats" role="list" aria-label="Key indicators">
+    <li *ngFor="let stat of stats" class="page-header__stat-item">
+      <app-stat-card [label]="stat.label" [value]="stat.value" />
+    </li>
+  </ul>
+</div>

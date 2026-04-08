@@ -1,70 +1,110 @@
-import {HttpClient, HttpErrorResponse} from '@angular/common/http';
-import {Component, OnInit} from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import Chart from 'chart.js/auto';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
+import { OlympicService } from '../../core/services/olympic.service';
+import { Olympic } from '../../models/olympic.model';
+import { Stat } from '../../models/stat.model';
 
 @Component({
   selector: 'app-home',
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss'],
 })
-export class HomeComponent implements OnInit {
-  private olympicUrl = './assets/mock/olympic.json';
-  public pieChart!: Chart<"pie", number[], string>;
-  public totalCountries: number = 0
-  public totalJOs: number = 0
-  public error!:string
-  titlePage: string = "Medals per Country";
+export class HomeComponent implements OnInit, OnDestroy {
+  public pieChart!: Chart<'pie', number[], string>;
+  public stats: Stat[] = [];
+  public isLoading: boolean = true;
+  public hasError: boolean = false;
+  public isEmpty: boolean = false;
+  public titlePage: string = 'Medals per Country';
 
-  constructor(private router: Router, private http:HttpClient) { }
+  private olympicsData: Olympic[] = [];
+  private destroy$ = new Subject<void>();
 
-  ngOnInit() {
-    this.http.get<any[]>(this.olympicUrl).pipe().subscribe(
-      (data) => {
-        console.log(`Liste des données : ${JSON.stringify(data)}`);
-        if (data && data.length > 0) {
-          this.totalJOs = Array.from(new Set(data.map((i: any) => i.participations.map((f: any) => f.year)).flat())).length;
-          const countries: string[] = data.map((i: any) => i.country);
-          this.totalCountries = countries.length;
-          const medals = data.map((i: any) => i.participations.map((i: any) => (i.medalsCount)));
-          const sumOfAllMedalsYears = medals.map((i) => i.reduce((acc: any, i: any) => acc + i, 0));
-          this.buildPieChart(countries, sumOfAllMedalsYears);
-        }
-      },
-      (error:HttpErrorResponse) => {
-        console.log(`erreur : ${error}`);
-        this.error = error.message
-      }
-    )
+  constructor(private router: Router, private olympicService: OlympicService) {}
+
+  ngOnInit(): void {
+    this.olympicService
+      .getOlympics()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (data: Olympic[]) => {
+          this.isLoading = false;
+          if (data.length === 0) {
+            this.isEmpty = true;
+            return;
+          }
+          this.olympicsData = data;
+          this.stats = [
+            { label: 'Number of JOs', value: this.olympicService.getTotalJOs(data) },
+            { label: 'Number of countries', value: data.length },
+          ];
+          const countries = data.map((olympic) => olympic.country);
+          const medals = data.map((olympic) =>
+            this.olympicService.getTotalMedals(olympic)
+          );
+          this.buildPieChart(countries, medals);
+        },
+        error: () => {
+          this.isLoading = false;
+          this.hasError = true;
+        },
+      });
   }
 
-  buildPieChart(countries: string[], sumOfAllMedalsYears: number[]) {
-    const pieChart = new Chart("DashboardPieChart", {
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  private onCountryClick(countryId: number): void {
+    this.router.navigate(['country', countryId]);
+  }
+
+  private buildPieChart(countries: string[], medals: number[]): void {
+    const pieChart = new Chart('DashboardPieChart', {
       type: 'pie',
       data: {
         labels: countries,
-        datasets: [{
-          label: 'Medals',
-          data: sumOfAllMedalsYears,
-          backgroundColor: ['#0b868f', '#adc3de', '#7a3c53', '#8f6263', 'orange', '#94819d'],
-          hoverOffset: 4
-        }],
+        datasets: [
+          {
+            label: 'Medals',
+            data: medals,
+            backgroundColor: [
+              '#0b868f',
+              '#adc3de',
+              '#7a3c53',
+              '#8f6263',
+              'orange',
+              '#94819d',
+            ],
+            hoverOffset: 4,
+          },
+        ],
       },
       options: {
         aspectRatio: 2.5,
         onClick: (e) => {
           if (e.native) {
-            const points = pieChart.getElementsAtEventForMode(e.native, 'point', { intersect: true }, true)
+            const points = pieChart.getElementsAtEventForMode(
+              e.native,
+              'point',
+              { intersect: true },
+              true
+            );
             if (points.length) {
-              const firstPoint = points[0];
-              const countryName = pieChart.data.labels ? pieChart.data.labels[firstPoint.index] : '';
-              this.router.navigate(['country', countryName]);
+              const index = points[0].index;
+              const country = this.olympicsData[index];
+              if (country) {
+                this.onCountryClick(country.id);
+              }
             }
           }
-        }
-      }
+        },
+      },
     });
     this.pieChart = pieChart;
   }
 }
-

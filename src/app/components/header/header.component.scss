@@ -1,0 +1,29 @@
+.page-header {
+  margin-bottom: 16px;
+
+  &__title {
+    text-align: center;
+    font-size: 1.4rem;
+    background: #0b868f;
+    color: white;
+    padding: 10px 32px;
+    border-radius: 10px;
+    display: block;
+    width: fit-content;
+    margin: 8px auto;
+  }
+
+  &__stats {
+    list-style: none;
+    margin: 8px 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  &__stat-item {
+    display: contents;
+  }
+}
