@@ -1,26 +1,40 @@
-<h2>Olympic games app</h2>
+<h2 class="app-title">Olympic games app</h2>
 <hr />
 
-<div *ngIf="isLoading" class="feedback-state">
-  <p>Loading data…</p>
+<!-- Skeleton loading -->
+<div *ngIf="isLoading" class="skeleton-wrapper" aria-busy="true" aria-label="Loading content">
+  <div class="skeleton skeleton--title"></div>
+  <div class="skeleton-stats">
+    <div class="skeleton skeleton--stat"></div>
+    <div class="skeleton skeleton--stat"></div>
+  </div>
+  <div class="skeleton skeleton--chart"></div>
 </div>
 
-<div *ngIf="!isLoading && hasError" class="feedback-state feedback-state--error">
-  <p class="feedback-state__icon">⚠️</p>
+<!-- Error state -->
+<div *ngIf="!isLoading && hasError" class="feedback-state feedback-state--error" role="alert">
+  <p class="feedback-state__icon" aria-hidden="true">⚠️</p>
   <p>Unable to load Olympic data. Please try again later.</p>
 </div>
 
-<div *ngIf="!isLoading && isEmpty" class="feedback-state">
-  <p class="feedback-state__icon">📭</p>
+<!-- Empty state -->
+<div *ngIf="!isLoading && isEmpty" class="feedback-state" role="status">
+  <p class="feedback-state__icon" aria-hidden="true">📭</p>
   <p>No Olympic data is available at the moment.</p>
 </div>
 
+<!-- Content -->
 <div *ngIf="!isLoading && !hasError && !isEmpty">
   <p class="intro-text">
-    Explore Olympic medal counts by country across the past editions. Click on a country in the chart to discover its full history.
+    Explore Olympic medal counts by country across the past editions.
+    Click on a country in the chart to discover its full history.
   </p>
-  <app-dashboard-header [title]="titlePage" [stats]="stats" />
+  <app-header [title]="titlePage" [stats]="stats" />
   <div class="chart-wrapper">
-    <canvas id="DashboardPieChart">{{ pieChart }}</canvas>
+    <canvas
+      id="DashboardPieChart"
+      role="img"
+      aria-label="Pie chart showing total medal counts per country. Click a slice to open the country detail page."
+    >{{ pieChart }}</canvas>
   </div>
 </div>

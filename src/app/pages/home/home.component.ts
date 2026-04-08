@@ -1,9 +1,9 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import Chart from 'chart.js/auto';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { OlympicService } from '../../core/services/olympic.service';
+import { DataService } from '../../services/data.service';
 import { Olympic } from '../../models/olympic.model';
 import { Stat } from '../../models/stat.model';
 
@@ -23,10 +23,14 @@ export class HomeComponent implements OnInit, OnDestroy {
   private olympicsData: Olympic[] = [];
   private destroy$ = new Subject<void>();
 
-  constructor(private router: Router, private olympicService: OlympicService) {}
+  constructor(
+    private router: Router,
+    private dataService: DataService,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
-    this.olympicService
+    this.dataService
       .getOlympics()
       .pipe(takeUntil(this.destroy$))
       .subscribe({
@@ -38,13 +42,15 @@ export class HomeComponent implements OnInit, OnDestroy {
           }
           this.olympicsData = data;
           this.stats = [
-            { label: 'Number of JOs', value: this.olympicService.getTotalJOs(data) },
+            { label: 'Number of JOs', value: this.dataService.getTotalJOs(data) },
             { label: 'Number of countries', value: data.length },
           ];
           const countries = data.map((olympic) => olympic.country);
           const medals = data.map((olympic) =>
-            this.olympicService.getTotalMedals(olympic)
+            this.dataService.getTotalMedals(olympic)
           );
+          // Force Angular to render the *ngIf block before Chart.js acquires the canvas
+          this.cdr.detectChanges();
           this.buildPieChart(countries, medals);
         },
         error: () => {
@@ -59,8 +65,8 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  private onCountryClick(countryId: number): void {
-    this.router.navigate(['country', countryId]);
+  private onCountryClick(countryName: string): void {
+    this.router.navigate(['country', countryName.toLowerCase()]);
   }
 
   private buildPieChart(countries: string[], medals: number[]): void {
@@ -85,7 +91,13 @@ export class HomeComponent implements OnInit, OnDestroy {
         ],
       },
       options: {
-        aspectRatio: 2.5,
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            labels: { color: '#333' },
+          },
+        },
         onClick: (e) => {
           if (e.native) {
             const points = pieChart.getElementsAtEventForMode(
@@ -95,10 +107,9 @@ export class HomeComponent implements OnInit, OnDestroy {
               true
             );
             if (points.length) {
-              const index = points[0].index;
-              const country = this.olympicsData[index];
+              const country = this.olympicsData[points[0].index];
               if (country) {
-                this.onCountryClick(country.id);
+                this.onCountryClick(country.country);
               }
             }
           }
