@@ -1,62 +1,95 @@
-/* You can add global styles to this file, and also import other style files */
+/* ── Global reset & base ─────────────────────── */
 * {
-    box-sizing: border-box;
+  box-sizing: border-box;
 }
 
 body {
-    font-family: sans-serif;
-    margin: 0;
-    padding: 0 16px;
-    max-width: 900px;
-    margin-left: auto;
-    margin-right: auto;
+  font-family: sans-serif;
+  margin: 0;
+  padding: 0 16px;
+  color: #222;
 }
 
+/* ── Responsive container ────────────────────── */
+app-root {
+  display: block;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+@media (min-width: 768px) and (max-width: 1199px) {
+  app-root {
+    padding: 0 24px;
+  }
+}
+
+@media (max-width: 767px) {
+  app-root {
+    padding: 0 12px;
+  }
+}
+
+/* ── Focus visible (accessibilité clavier) ───── */
+:focus-visible {
+  outline: 3px solid #0b868f;
+  outline-offset: 3px;
+}
+
+a:focus-visible {
+  outline: 3px solid #0b868f;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* ── Shared layout helpers ───────────────────── */
 .center {
-    display: flex;
-    justify-content: center;
-    margin: 5px;
+  display: flex;
+  justify-content: center;
+  margin: 5px;
 
-    div {
-        background: #0b868f;
-        padding: 10px;
-        border-radius: 10px;
-        color: white;
-    }
+  div {
+    background: #0b868f;
+    padding: 10px;
+    border-radius: 10px;
+    color: white;
+  }
 }
 
+/* ── Stat cards row ──────────────────────────── */
 .split {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 20px;
-    margin: 5px;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+  margin: 5px;
 
-    div {
-        padding: 10px;
-        border: solid #0b868f 1px;
-        border-radius: 10px;
-        color: gray;
-        margin: 0;
-        min-width: 120px;
+  div {
+    padding: 10px;
+    border: 1px solid #0b868f;
+    border-radius: 10px;
+    color: #555;
+    margin: 0;
+    min-width: 120px;
 
-        p {
-            text-align: center;
-            margin: 0;
-        }
-
-        p:last-child {
-            font-weight: bold;
-            color: black;
-        }
+    p {
+      text-align: center;
+      margin: 0;
     }
+
+    p:last-child {
+      font-weight: bold;
+      color: #111;
+    }
+  }
 }
 
-@media screen and (max-width: 600px) {
-    .split {
-        flex-direction: column;
-        align-items: center;
-    }
+/* Tablet & mobile: stack stat cards vertically */
+@media (max-width: 767px) {
+  .split {
+    flex-direction: column;
+    align-items: center;
+  }
 }
 
