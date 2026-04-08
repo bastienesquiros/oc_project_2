@@ -28,9 +28,9 @@ export class HomeComponent {
     )
   );
 
-  protected hasError  = computed(() => this.olympicsResult()?.hasError ?? false);
-  protected isLoading = computed(() => this.olympicsResult() === undefined);
-  protected isEmpty   = computed(() => {
+  public hasError  = computed(() => this.olympicsResult()?.hasError ?? false);
+  public isLoading = computed(() => this.olympicsResult() === undefined);
+  public isEmpty   = computed(() => {
     const result = this.olympicsResult();
     return result !== undefined && !result.hasError && result.data.length === 0;
   });
@@ -49,7 +49,7 @@ export class HomeComponent {
       if (!data?.length || this.hasError()) return;
       const countries = data.map((o) => o.country);
       const medals = data.map((o) => this.dataService.getTotalMedals(o));
-      this.buildPieChart(countries, medals, data);
+      setTimeout(() => this.buildPieChart(countries, medals, data));
     });
   }
 

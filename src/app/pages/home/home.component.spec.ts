@@ -1,7 +1,8 @@
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { RouterTestingModule } from '@angular/router/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
 
 import { HomeComponent } from './home.component';
 
@@ -11,8 +12,12 @@ describe('HomeComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, RouterTestingModule],
-      declarations: [HomeComponent],
+      imports: [HomeComponent],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+      ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
 
@@ -26,8 +31,8 @@ describe('HomeComponent', () => {
   });
 
   it('should start in loading state', () => {
-    expect(component.isLoading).toBeTrue();
-    expect(component.hasError).toBeFalse();
-    expect(component.isEmpty).toBeFalse();
+    expect(component.isLoading()).toBeTrue();
+    expect(component.hasError()).toBeFalse();
+    expect(component.isEmpty()).toBeFalse();
   });
 });

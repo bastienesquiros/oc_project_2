@@ -20,7 +20,6 @@ export class CountryComponent implements OnInit {
   public lineChart!: Chart<'line', number[], number>;
   public titlePage = signal('');
   public stats = signal<Stat[]>([]);
-
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private dataService = inject(DataService);
