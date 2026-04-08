@@ -8,26 +8,25 @@ Application Angular affichant les performances olympiques par pays, construite a
 
 ```
 src/app/
-├── core/
-│   └── services/
-│       └── olympic.service.ts            ← seul point d'accès aux données
+├── services/
+│   └── data.service.ts               ← seul point d'accès aux données
 ├── models/
-│   ├── olympic.model.ts                  ← interface Olympic
-│   ├── participation.model.ts            ← interface Participation
-│   └── stat.model.ts                     ← interface Stat (label / value)
+│   ├── olympic.model.ts               ← interface Olympic
+│   ├── participation.model.ts         ← interface Participation
+│   └── stat.model.ts                  ← interface Stat (label / value)
 ├── components/
-│   ├── dashboard-header/
-│   │   ├── dashboard-header.component.ts ← titre + liste d'indicateurs
-│   │   ├── dashboard-header.component.html
-│   │   └── dashboard-header.component.scss
+│   ├── header/
+│   │   ├── header.component.ts        ← titre + liste d'indicateurs
+│   │   ├── header.component.html
+│   │   └── header.component.scss
 │   └── stat-card/
-│       ├── stat-card.component.ts        ← indicateur unitaire
+│       ├── stat-card.component.ts     ← indicateur unitaire
 │       ├── stat-card.component.html
 │       └── stat-card.component.scss
 ├── pages/
-│   ├── home/                             ← dashboard (pie chart)
-│   ├── country/                          ← détail pays (line chart)
-│   └── not-found/                        ← page 404
+│   ├── home/                          ← dashboard (pie chart)
+│   ├── country/                       ← détail pays (line chart)
+│   └── not-found/                     ← page 404
 ├── app-routing.module.ts
 ├── app.component.ts
 └── app.module.ts
@@ -41,11 +40,11 @@ src/app/
 
 Affiche le tableau de bord principal :
 - Texte introductif
-- Nombre de pays participants + nombre de JOs couverts (via `DashboardHeaderComponent`)
-- Pie chart des médailles par pays (cliquable → navigation vers la page pays par ID)
+- Nombre de pays participants + nombre de JOs couverts (via `HeaderComponent`)
+- Pie chart des médailles par pays (cliquable → navigation vers `/country/:countryName`)
 - États explicites : chargement, erreur, données vides
 
-**Dépendances :** `OlympicService`, `Router`, `DashboardHeaderComponent`
+**Dépendances :** `DataService`, `Router`, `HeaderComponent`
 
 ---
 
@@ -55,13 +54,13 @@ Affiche le détail d'un pays sélectionné :
 - Nom du pays (titre), nombre de participations, total médailles, total athlètes
 - Line chart des médailles par année
 - Bouton retour vers le dashboard
-- Redirection vers `/not-found` si l'ID est invalide, le pays inexistant ou la requête en erreur
+- Redirection vers `/not-found` si le pays est inexistant ou la requête en erreur
 
-**Dépendances :** `OlympicService`, `ActivatedRoute`, `Router`, `DashboardHeaderComponent`
+**Dépendances :** `DataService`, `ActivatedRoute`, `Router`, `HeaderComponent`
 
 ---
 
-### `DashboardHeaderComponent` — `components/dashboard-header/`
+### `HeaderComponent` — `components/header/`
 
 Composant réutilisable affichant le titre d'une page et une liste d'indicateurs.
 
@@ -93,7 +92,7 @@ Page d'erreur. S'affiche pour toute URL inconnue (`**`) ou lors d'une redirectio
 
 ## Service
 
-### `OlympicService` — `core/services/olympic.service.ts`
+### `DataService` — `services/data.service.ts`
 
 **Singleton** (`providedIn: 'root'`) — une seule instance partagée dans toute l'application.
 
@@ -102,8 +101,8 @@ C'est le **seul fichier autorisé à appeler `HttpClient`**. Toutes les erreurs 
 | Méthode | Retour | Description |
 |---|---|---|
 | `getOlympics()` | `Observable<Olympic[]>` | Charge la liste complète + catchError |
+| `getCountryByName(name)` | `Observable<Olympic \| undefined>` | Filtre un pays par nom (insensible à la casse) |
 | `getCountryById(id)` | `Observable<Olympic \| undefined>` | Filtre un pays par ID numérique |
-| `getCountryByName(name)` | `Observable<Olympic \| undefined>` | Filtre un pays par nom |
 | `getTotalMedals(olympic)` | `number` | Somme des médailles toutes participations |
 | `getTotalAthletes(olympic)` | `number` | Somme des athlètes toutes participations |
 | `getTotalJOs(data)` | `number` | Nombre d'éditions uniques des JO |
@@ -142,8 +141,8 @@ interface Stat {
 
 | URL | Composant | Notes |
 |---|---|---|
-| `/` | `HomeComponent` | Dashboard principal |
-| `/country/:id` | `CountryComponent` | Détail pays par ID numérique |
+| `/home` | `HomeComponent` | Dashboard principal |
+| `/country/:countryName` | `CountryComponent` | Détail pays par nom (ex: `/country/france`) |
 | `/not-found` | `NotFoundComponent` | Page d'erreur nommée |
 | `**` | redirect → `/not-found` | Toute URL inconnue |
 
@@ -154,8 +153,7 @@ interface Stat {
 | Cas | Comportement |
 |---|---|
 | URL inconnue (`/foo/bar`) | Redirect → `/not-found` via `redirectTo` |
-| ID non numérique (`/country/abc`) | Redirect → `/not-found` (guard dans `CountryComponent`) |
-| ID inconnu (`/country/999`) | Redirect → `/not-found` (service retourne `undefined`) |
+| ID inconnu (`/country/pays-inexistant`) | Redirect → `/not-found` (service retourne `undefined`) |
 | Erreur HTTP (réseau, 500…) | `catchError` dans le service → message friendly dans `HomeComponent`, redirect dans `CountryComponent` |
 | Données vides (`[]`) | État `isEmpty` dans `HomeComponent` → message dédié |
 
@@ -174,7 +172,7 @@ interface Stat {
 Aujourd'hui les données proviennent de `assets/mock/olympic.json`. Lors du branchement sur une API REST, **un seul fichier change** :
 
 ```typescript
-// core/services/olympic.service.ts
+// services/data.service.ts
 private readonly olympicUrl = 'https://api.olympic-games.com/v1/olympics';
 ```
 
