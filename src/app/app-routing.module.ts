@@ -7,16 +7,20 @@ import { CountryComponent } from "./pages/country/country.component";
 const routes: Routes = [
   {
     path: '',
+    redirectTo: 'home',
+    pathMatch: 'full',
+  },
+  {
+    path: 'home',
     component: HomeComponent,
   },
   {
-    path : 'country/:id',
-    component : CountryComponent
+    path: 'country/:countryName',
+    component: CountryComponent,
   },
-
   {
-    path : 'not-found',
-    component : NotFoundComponent
+    path: 'not-found',
+    component: NotFoundComponent,
   },
   {
     path: '**',
