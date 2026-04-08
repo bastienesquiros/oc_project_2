@@ -2,34 +2,40 @@
 <hr />
 
 <!-- Skeleton loading -->
-<div *ngIf="isLoading" class="skeleton-wrapper" aria-busy="true" aria-label="Loading content">
-  <div class="skeleton skeleton--title"></div>
-  <div class="skeleton-stats">
-    <div class="skeleton skeleton--stat"></div>
-    <div class="skeleton skeleton--stat"></div>
+@if (isLoading()) {
+  <div class="skeleton-wrapper" aria-busy="true" aria-label="Loading content">
+    <div class="skeleton skeleton--title"></div>
+    <div class="skeleton-stats">
+      <div class="skeleton skeleton--stat"></div>
+      <div class="skeleton skeleton--stat"></div>
+    </div>
+    <div class="skeleton skeleton--chart"></div>
   </div>
-  <div class="skeleton skeleton--chart"></div>
-</div>
+}
 
 <!-- Error state -->
-<div *ngIf="!isLoading && hasError" class="feedback-state feedback-state--error" role="alert">
-  <p class="feedback-state__icon" aria-hidden="true">⚠️</p>
-  <p>Unable to load Olympic data. Please try again later.</p>
-</div>
+@if (!isLoading() && hasError()) {
+  <div class="feedback-state feedback-state--error" role="alert">
+    <p class="feedback-state__icon" aria-hidden="true">⚠️</p>
+    <p>Unable to load Olympic data. Please try again later.</p>
+  </div>
+}
 
 <!-- Empty state -->
-<div *ngIf="!isLoading && isEmpty" class="feedback-state" role="status">
-  <p class="feedback-state__icon" aria-hidden="true">📭</p>
-  <p>No Olympic data is available at the moment.</p>
-</div>
+@if (!isLoading() && isEmpty()) {
+  <div class="feedback-state" role="status">
+    <p class="feedback-state__icon" aria-hidden="true">📭</p>
+    <p>No Olympic data is available at the moment.</p>
+  </div>
+}
 
 <!-- Content -->
-<div *ngIf="!isLoading && !hasError && !isEmpty">
+@if (!isLoading() && !hasError() && !isEmpty()) {
   <p class="intro-text">
     Explore Olympic medal counts by country across the past editions.
     Click on a country in the chart to discover its full history.
   </p>
-  <app-header [title]="titlePage" [stats]="stats" />
+  <app-header [title]="titlePage" [stats]="stats()" />
   <div class="chart-wrapper">
     <canvas
       id="DashboardPieChart"
@@ -37,4 +43,4 @@
       aria-label="Pie chart showing total medal counts per country. Click a slice to open the country detail page."
     >{{ pieChart }}</canvas>
   </div>
-</div>
+}

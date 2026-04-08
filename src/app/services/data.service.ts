@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Observable, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { Olympic } from '../models/olympic.model';
@@ -10,8 +10,7 @@ import { Participation } from '../models/participation.model';
 })
 export class DataService {
   private readonly olympicUrl = './assets/mock/olympic.json';
-
-  constructor(private http: HttpClient) {}
+  private http = inject(HttpClient);
 
   getOlympics(): Observable<Olympic[]> {
     return this.http.get<Olympic[]>(this.olympicUrl).pipe(

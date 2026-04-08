@@ -27,9 +27,9 @@ src/app/
 │   ├── home/                          ← dashboard (pie chart)
 │   ├── country/                       ← détail pays (line chart)
 │   └── not-found/                     ← page 404
-├── app-routing.module.ts
+├── app.routes.ts                      ← tableau de routes
 ├── app.component.ts
-└── app.module.ts
+
 ```
 
 ---
@@ -44,7 +44,7 @@ Affiche le tableau de bord principal :
 - Pie chart des médailles par pays (cliquable → navigation vers `/country/:countryName`)
 - États explicites : chargement, erreur, données vides
 
-**Dépendances :** `DataService`, `Router`, `HeaderComponent`
+**Dépendances :** `DataService`, `Router`
 
 ---
 
@@ -56,7 +56,7 @@ Affiche le détail d'un pays sélectionné :
 - Bouton retour vers le dashboard
 - Redirection vers `/not-found` si le pays est inexistant ou la requête en erreur
 
-**Dépendances :** `DataService`, `ActivatedRoute`, `Router`, `HeaderComponent`
+**Dépendances :** `DataService`, `ActivatedRoute`, `Router`, `DestroyRef`, `HeaderComponent`
 
 ---
 
@@ -65,11 +65,11 @@ Affiche le détail d'un pays sélectionné :
 Composant réutilisable affichant le titre d'une page et une liste d'indicateurs.
 
 ```typescript
-@Input() title: string    // ex. "Medals per Country"
-@Input() stats: Stat[]    // ex. [{ label: 'Number of JOs', value: 3 }]
+title = input.required<string>()  // ex. "Medals per Country"
+stats = input<Stat[]>([])         // ex. [{ label: 'Number of JOs', value: 3 }]
 ```
 
-Utilisé dans `HomeComponent` et `CountryComponent`. Itère sur `stats` via `*ngFor` pour déléguer le rendu à `StatCardComponent`.
+Utilisé dans `HomeComponent` et `CountryComponent`. Itère sur `stats` via `@for` pour déléguer le rendu à `StatCardComponent`.
 
 ---
 
@@ -78,8 +78,8 @@ Utilisé dans `HomeComponent` et `CountryComponent`. Itère sur `stats` via `*ng
 Composant enfant réutilisable. Affiche un indicateur `label / valeur`.
 
 ```typescript
-@Input() label: string   // ex. "Number of medals"
-@Input() value: number   // ex. 142
+label = input.required<string>()  // ex. "Number of medals"
+value = input.required<number>()  // ex. 142
 ```
 
 ---
@@ -96,7 +96,7 @@ Page d'erreur. S'affiche pour toute URL inconnue (`**`) ou lors d'une redirectio
 
 **Singleton** (`providedIn: 'root'`) — une seule instance partagée dans toute l'application.
 
-C'est le **seul fichier autorisé à appeler `HttpClient`**. Toutes les erreurs HTTP sont interceptées par `catchError` et remplacées par un message utilisateur friendly (pas de message technique exposé).
+C'est le **seul fichier autorisé à appeler `HttpClient`**. Toutes les erreurs HTTP sont interceptées par `catchError` et remplacées par un message utilisateur friendly.
 
 | Méthode | Retour | Description |
 |---|---|---|
@@ -139,12 +139,14 @@ interface Stat {
 
 ## Routing
 
-| URL | Composant | Notes |
+Les routes sont définies dans `app.routes.ts` et configurées via `provideRouter(routes)` dans `main.ts`.
+
+| URL | Composant | Guard |
 |---|---|---|
-| `/home` | `HomeComponent` | Dashboard principal |
-| `/country/:countryName` | `CountryComponent` | Détail pays par nom (ex: `/country/france`) |
-| `/not-found` | `NotFoundComponent` | Page d'erreur nommée |
-| `**` | redirect → `/not-found` | Toute URL inconnue |
+| `/home` | `HomeComponent` | — |
+| `/country/:countryName` | `CountryComponent` | `countryExistsGuard` |
+| `/not-found` | `NotFoundComponent` | — |
+| `**` | redirect → `/not-found` | — |
 
 ---
 
@@ -153,7 +155,7 @@ interface Stat {
 | Cas | Comportement |
 |---|---|
 | URL inconnue (`/foo/bar`) | Redirect → `/not-found` via `redirectTo` |
-| ID inconnu (`/country/pays-inexistant`) | Redirect → `/not-found` (service retourne `undefined`) |
+| Pays inexistant (`/country/pays-inexistant`) | Redirect → `/not-found` (service retourne `undefined`) |
 | Erreur HTTP (réseau, 500…) | `catchError` dans le service → message friendly dans `HomeComponent`, redirect dans `CountryComponent` |
 | Données vides (`[]`) | État `isEmpty` dans `HomeComponent` → message dédié |
 
@@ -162,8 +164,14 @@ interface Stat {
 ## Gestion des observables
 
 - Tous les `subscribe` utilisent la syntaxe objet `{ next, error }` (non dépréciée)
-- Les subscriptions sont nettoyées via le pattern `takeUntil(destroy$)` + `ngOnDestroy`
+- Les subscriptions sont nettoyées via `takeUntilDestroyed(this.destroyRef)`
 - `CountryComponent` utilise `switchMap` pour chaîner le paramètre de route et l'appel service
+
+---
+
+## Signaux
+
+L'état local des composants et les inputs display utilisent l'API Signal d'Angular.
 
 ---
 

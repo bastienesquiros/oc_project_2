@@ -1,72 +1,54 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import Chart from 'chart.js/auto';
-import { Subject } from 'rxjs';
-import { switchMap, takeUntil } from 'rxjs/operators';
+import { switchMap } from 'rxjs/operators';
 import { DataService } from '../../services/data.service';
 import { Olympic } from '../../models/olympic.model';
 import { Stat } from '../../models/stat.model';
+import { HeaderComponent } from '../../components/header/header.component';
 
 @Component({
   selector: 'app-country',
   templateUrl: './country.component.html',
   styleUrls: ['./country.component.scss'],
+  standalone: true,
+  imports: [HeaderComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CountryComponent implements OnInit, OnDestroy {
+export class CountryComponent implements OnInit {
   public lineChart!: Chart<'line', number[], number>;
-  public titlePage: string = '';
-  public stats: Stat[] = [];
+  public titlePage = signal('');
+  public stats = signal<Stat[]>([]);
 
-  private destroy$ = new Subject<void>();
-
-  constructor(
-    private route: ActivatedRoute,
-    private router: Router,
-    private dataService: DataService
-  ) {}
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private dataService = inject(DataService);
+  private destroyRef = inject(DestroyRef);
 
   ngOnInit(): void {
     this.route.paramMap
       .pipe(
         switchMap((params) => {
-          const countryName = params.get('countryName');
-          if (!countryName) {
-            this.router.navigate(['not-found']);
-            return [];
-          }
+          const countryName = params.get('countryName')!;
           return this.dataService.getCountryByName(decodeURIComponent(countryName));
         }),
-        takeUntil(this.destroy$)
+        takeUntilDestroyed(this.destroyRef)
       )
       .subscribe({
         next: (olympic: Olympic | undefined) => {
-          if (!olympic) {
-            this.router.navigate(['not-found']);
-            return;
-          }
-          this.titlePage = olympic.country;
-          this.stats = [
+          if (!olympic) return;
+          this.titlePage.set(olympic.country);
+          this.stats.set([
             { label: 'Number of entries', value: olympic.participations.length },
             { label: 'Total number of medals', value: this.dataService.getTotalMedals(olympic) },
             { label: 'Total number of athletes', value: this.dataService.getTotalAthletes(olympic) },
-          ];
-          const years = olympic.participations.map(
-            (participation) => participation.year
-          );
-          const medals = olympic.participations.map(
-            (participation) => participation.medalsCount
-          );
+          ]);
+          const years = olympic.participations.map((p) => p.year);
+          const medals = olympic.participations.map((p) => p.medalsCount);
           this.buildChart(years, medals);
         },
-        error: () => {
-          this.router.navigate(['not-found']);
-        },
       });
-  }
-
-  ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
   }
 
   goBack(): void {
@@ -98,7 +80,7 @@ export class CountryComponent implements OnInit, OnDestroy {
         plugins: {
           legend: {
             labels: { color: '#333' },
-            onClick: () => { /* disable toggle — only one dataset, no point hiding it */ },
+            onClick: () => {},
           },
         },
       },

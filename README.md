@@ -1,6 +1,6 @@
 # 🏅 Olympic Games Dashboard
 
-An Angular application that visualises Olympic medal performance by country. Users can explore aggregate medal counts on a dashboard, then drill down into per-country statistics with a historical medal chart.
+An Angular 18 application that visualises Olympic medal performance by country. Users can explore aggregate medal counts on a dashboard, then drill down into per-country statistics with a historical medal chart.
 
 ---
 
