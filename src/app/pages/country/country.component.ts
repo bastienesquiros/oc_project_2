@@ -79,7 +79,6 @@ export class CountryComponent implements OnInit {
         plugins: {
           legend: {
             labels: { color: '#333' },
-            onClick: () => {},
           },
         },
       },
